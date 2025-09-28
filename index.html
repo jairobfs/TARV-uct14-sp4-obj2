@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARV - SP4/UCT14 - obj2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0a0f29;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00aa;
+            --neon-purple: #b967ff;
+            --neon-green: #00ff88;
+            --text-light: #f0f8ff;
+            --container-dark: #1a1f3d;
+            --container-darker: #121732;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #151a35 100%);
+            color: var(--text-light);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        
+        .neon-text {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+        
+        .accent-text {
+            color: var(--neon-magenta);
+            text-shadow: 0 0 8px var(--neon-magenta);
+        }
+        
+        .purple-text {
+            color: var(--neon-purple);
+            text-shadow: 0 0 8px var(--neon-purple);
+        }
+        
+        .green-text {
+            color: var(--neon-green);
+            text-shadow: 0 0 8px var(--neon-green);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 15px var(--neon-cyan), 0 0 5px var(--neon-cyan) inset;
+        }
+        
+        .magenta-glow {
+            box-shadow: 0 0 15px var(--neon-magenta), 0 0 5px var(--neon-magenta) inset;
+        }
+        
+        .purple-glow {
+            box-shadow: 0 0 15px var(--neon-purple), 0 0 5px var(--neon-purple) inset;
+        }
+        
+        .green-glow {
+            box-shadow: 0 0 15px var(--neon-green), 0 0 5px var(--neon-green) inset;
+        }
+        
+        .module-section {
+            min-height: 100vh;
+            padding-top: 80px;
+            padding-bottom: 80px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .section-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(0, 243, 255, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 0, 170, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link.active {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+            font-weight: 700;
+        }
+        
+        .nav-link:hover:not(.active) {
+            background: rgba(255, 0, 170, 0.1);
+            color: var(--neon-magenta);
+        }
+        
+        .info-card {
+            background: rgba(26, 31, 61, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 243, 255, 0.2);
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -15px); }
+            100% { transform: translate(0, 0px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 243, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+        }
+        
+        .progress-ring {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        
+        .progress-ring-circle {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .progress-ring-bg {
+            stroke: var(--container-dark);
+            fill: transparent;
+        }
+        
+        .progress-ring-fill {
+            stroke: var(--neon-cyan);
+            fill: transparent;
+            transition: stroke-dashoffset 0.8s ease;
+        }
+        
+        .pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px;
+        }
+        
+        .pill-urgent {
+            background: rgba(255, 0, 170, 0.2);
+            color: var(--neon-magenta);
+            border: 1px solid var(--neon-magenta);
+        }
+        
+        .pill-immediate {
+            background: rgba(0, 243, 255, 0.2);
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+        }
+        
+        .pill-standard {
+            background: rgba(185, 103, 255, 0.2);
+            color: var(--neon-purple);
+            border: 1px solid var(--neon-purple);
+        }
+        
+        .hiv-virus {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+        
+        .virus-envelope {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 100, 100, 0.7), rgba(200, 0, 0, 0.8));
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .virus-envelope:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        }
+        
+        .virus-capsid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 50, 50, 0.9), rgba(180, 0, 0, 0.9));
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .virus-capsid:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+        }
+        
+        .virus-rna {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 100, 0.8), rgba(255, 255, 0, 0.5)),
+                repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(255, 255, 100, 0.3) 5px, rgba(255, 255, 100, 0.3) 10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .virus-rna:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.6);
+        }
+        
+        .virus-enzymes {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(100, 255, 100, 0.7), rgba(0, 200, 0, 0.7));
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .virus-enzymes:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+        
+        .enzyme-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .hiv-spike {
+            position: absolute;
+            width: 12px;
+            height: 35px;
+            background: linear-gradient(to top, #ff6666, #cc0000);
+            border-radius: 6px;
+            transform-origin: center bottom;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hiv-spike:hover {
+            transform: translate(-50%, -50%) rotate(var(--spike-angle)) scale(1.2);
+            background: linear-gradient(to top, #ff8888, #ff0000);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+        
+        .viral-cycle-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin: 0 auto;
+        }
+        
+        .cycle-step {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--container-dark);
+            border: 2px solid;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .cycle-step.active {
+            transform: scale(1.2);
+            z-index: 20;
+        }
+        
+        .cycle-connection {
+            position: absolute;
+            background: rgba(0, 243, 255, 0.3);
+            height: 2px;
+            transform-origin: 0 0;
+            transition: all 0.4s ease;
+            z-index: 5;
+        }
+        
+        .cycle-connection.active {
+            background: var(--neon-cyan);
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+        
+        .flow-step {
+            background: var(--container-dark);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .flow-step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .flow-step:hover::before {
+            left: 100%;
+        }
+        
+        .flow-step.active {
+            border-color: var(--neon-magenta);
+            box-shadow: 0 0 20px rgba(255, 0, 170, 0.4);
+            transform: scale(1.03);
+        }
+        
+        .flow-connector {
+            height: 2px;
+            background: var(--container-dark);
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        
+        .flow-connector.active {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+        
+        .flow-connector::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-left: 8px solid var(--container-dark);
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            transition: all 0.5s ease;
+        }
+        
+        .flow-connector.active::after {
+            border-left-color: var(--neon-magenta);
+        }
+        
+        .accordion {
+            background: var(--container-dark);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.4s ease;
+        }
+        
+        .accordion-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .accordion-header:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+        
+        .accordion-icon {
+            transition: transform 0.4s ease;
+        }
+        
+        .accordion.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--container-darker);
+        }
+        
+        .accordion.active .accordion-content {
+            max-height: 500px;
+        }
+        
+        .accordion.active {
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 500px;
+            }
+        }
+        
+        .exam-category {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: rgba(26, 31, 61, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .exam-category:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-cyan);
+        }
+        
+        .exam-category.active {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+        
+        .cell-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        
+        .cell-membrane {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 3px solid rgba(0, 243, 255, 0.5);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        
+        .cell-nucleus {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(185, 103, 255, 0.3);
+            border: 2px solid var(--neon-purple);
+        }
+        
+        .cell-receptor {
+            position: absolute;
+            width: 8px;
+            height: 25px;
+            border-radius: 4px;
+            transform-origin: center bottom;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cell-receptor:hover {
+            transform: translate(-50%, -50%) rotate(var(--receptor-angle)) scale(1.2);
+        }
+        
+        .concept-visualization {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: rgba(26, 31, 61, 0.5);
+            overflow: hidden;
+        }
+        
+        .data-highlight {
+            background: rgba(0, 243, 255, 0.1);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .warning-highlight {
+            background: rgba(255, 0, 170, 0.1);
+            border-left: 4px solid var(--neon-magenta);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .success-highlight {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid var(--neon-green);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .info-highlight {
+            background: rgba(185, 103, 255, 0.1);
+            border-left: 4px solid var(--neon-purple);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .concept-card {
+            background: rgba(26, 31, 61, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .concept-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 243, 255, 0.2);
+        }
+        
+        .concept-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .interactive-element {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-element:hover {
+            transform: scale(1.05);
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: var(--neon-cyan);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--neon-cyan);
+            border: 4px solid var(--container-dark);
+            border-radius: 50%;
+            top: 15px;
+            z-index: 1;
+        }
+        
+        .timeline-item:nth-child(odd)::after {
+            right: -10px;
+        }
+        
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+        }
+        
+        .timeline-content {
+            padding: 20px;
+            background: var(--container-dark);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+            
+            .timeline-item:nth-child(odd)::after,
+            .timeline-item:nth-child(even)::after {
+                left: 21px;
+            }
+        }
+
+        .icon-svg {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+        }
+
+        .icon-svg path {
+            fill: var(--neon-cyan);
+        }
+
+        .icon-magenta path {
+            fill: var(--neon-magenta);
+        }
+
+        .icon-purple path {
+            fill: var(--neon-purple);
+        }
+
+        .icon-green path {
+            fill: var(--neon-green);
+        }
+
+        /* New styles for improved interactivity */
+        .tooltip {
+            position: absolute;
+            background: rgba(26, 31, 61, 0.95);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size: 12px;
+            max-width: 200px;
+            z-index: 100;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .art-class.highlighted {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+            border: 2px solid var(--neon-cyan);
+        }
+
+        .art-class {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .hiv-component {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hiv-component:hover {
+            transform: scale(1.1);
+        }
+
+        .cell-receptor {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cell-receptor:hover {
+            transform: translate(-50%, -50%) rotate(var(--receptor-angle)) scale(1.2);
+        }
+
+        .art-mechanism {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+            border-radius: 10px;
+            background: rgba(26, 31, 61, 0.5);
+            overflow: hidden;
+        }
+
+        .mechanism-step {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            background: var(--container-dark);
+            border: 2px solid;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .mechanism-step.active {
+            transform: scale(1.2);
+            z-index: 20;
+        }
+
+        .hiv-animation {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            z-index: 15;
+            transition: all 2s ease;
+        }
+
+        .hiv-attached {
+            animation: hiv-attach 0.5s forwards;
+        }
+
+        @keyframes hiv-attach {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .hiv-fusion {
+            animation: hiv-fuse 1s forwards;
+        }
+
+        @keyframes hiv-fuse {
+            0% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% { 
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .component-highlight {
+            animation: component-pulse 1.5s infinite;
+        }
+
+        @keyframes component-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 243, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+        }
+
+        .hiv-component-desc {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            background: rgba(26, 31, 61, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hiv-component-desc:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-cyan);
+        }
+
+        .hiv-component-desc.active {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <header class="fixed top-0 w-full z-50 bg-gray-900/80 backdrop-blur-md border-b border-cyan-500/20">
+        <nav class="container mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-xl font-black neon-text font-['Orbitron']">TARV GUIDE</h1>
+                    <button id="mobile-menu-button" class="md:hidden text-neon-cyan">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="mobile-menu" class="hidden md:flex flex-col md:flex-row md:space-x-2 mt-4 md:mt-0">
+                    <a href="#modulo1" class="nav-link">Princípio Guia</a>
+                    <a href="#modulo2" class="nav-link">Ciclo Viral & TARV</a>
+                    <a href="#modulo3" class="nav-link">Mapa de Decisão</a>
+                    <a href="#modulo4" class="nav-link">Avaliação Basal</a>
+                    <a href="#modulo5" class="nav-link">Cenários Especiais</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pt-16">
+        <!-- Progress Indicator -->
+        <div class="fixed right-6 top-1/2 transform -translate-y-1/2 z-40 hidden md:block">
+            <div class="flex flex-col space-y-4">
+                <a href="#modulo1" class="progress-dot w-3 h-3 rounded-full bg-gray-600 hover:bg-neon-cyan transition-all duration-300" data-module="1"></a>
+                <a href="#modulo2" class="progress-dot w-3 h-3 rounded-full bg-gray-600 hover:bg-neon-cyan transition-all duration-300" data-module="2"></a>
+                <a href="#modulo3" class="progress-dot w-3 h-3 rounded-full bg-gray-600 hover:bg-neon-cyan transition-all duration-300" data-module="3"></a>
+                <a href="#modulo4" class="progress-dot w-3 h-3 rounded-full bg-gray-600 hover:bg-neon-cyan transition-all duration-300" data-module="4"></a>
+                <a href="#modulo5" class="progress-dot w-3 h-3 rounded-full bg-gray-600 hover:bg-neon-cyan transition-all duration-300" data-module="5"></a>
+            </div>
+        </div>
+
+        <!-- MODULE 1: PRINCIPLE -->
+        <section id="modulo1" class="module-section">
+            <div class="section-bg"></div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-6xl mx-auto">
+                    <div class="text-center mb-12">
+                        <p class="text-lg font-semibold accent-text tracking-widest uppercase mb-4">PARTE 1: O Paradigma Atual</p>
+                        <h2 class="text-4xl md:text-6xl font-black mb-6 text-white font-['Orbitron']">
+                            <span class="neon-text">Tratamento Universal</span><br>
+                            <span class="text-xl md:text-2xl mt-2 block font-normal">Para Todas as Pessoas Vivendo com HIV</span>
+                        </h2>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-8 mt-12">
+                        <div class="info-card p-6 text-left">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-full bg-neon-cyan/20 flex items-center justify-center mr-3 neon-glow">
+                                    <span class="text-neon-cyan font-bold">1</span>
+                                </div>
+                                <h3 class="text-xl font-bold neon-text">Princípio "Tratar Todos"</h3>
+                            </div>
+                            <p class="text-gray-300 mb-4">A Terapia Antirretroviral (TARV) deve ser oferecida a <strong>todas as pessoas com HIV</strong>, independentemente de contagem de CD4+, carga viral ou estágio clínico.</p>
+                            
+                            <div class="data-highlight">
+                                <p class="text-sm"><strong>Evidência Científica:</strong> O estudo START (2015) demonstrou que o início precoce da TARV reduz em 57% o risco de eventos graves relacionados à AIDS e não relacionados à AIDS.</p>
+                            </div>
+                            
+                            <div class="concept-visualization mt-4 flex items-center justify-center">
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto border border-red-500">
+                                            <span class="text-red-400 font-bold text-sm">HIV+</span>
+                                        </div>
+                                        <p class="text-xs mt-2 text-gray-400">Diagnóstico</p>
+                                    </div>
+                                    <div class="text-2xl text-neon-cyan">→</div>
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto border border-green-500 pulse">
+                                            <span class="text-green-400 font-bold text-sm">TARV</span>
+                                        </div>
+                                        <p class="text-xs mt-2 text-gray-400">Tratamento</p>
+                                    </div>
+                                    <div class="text-2xl text-neon-cyan">→</div>
+                                    <div class="text-center">
+                                        <div class="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto border border-blue-500">
+                                            <span class="text-blue-400 font-bold text-sm">I=I</span>
+                                        </div>
+                                        <p class="text-xs mt-2 text-gray-400">Indetectável</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="info-card p-6 text-left">
+                            <div class="flex items-center mb-4">
+                                <div class="w-10 h-10 rounded-full bg-neon-magenta/20 flex items-center justify-center mr-3 magenta-glow">
+                                    <span class="text-neon-magenta font-bold">2</span>
+                                </div>
+                                <h3 class="text-xl font-bold accent-text">I = I: Indetectável = Intransmissível</h3>
+                            </div>
+                            <p class="text-gray-300 mb-4">Pessoas com HIV em TARV com carga viral suprimida (< 200 cópias/mL) <strong>não transmitem o HIV por via sexual</strong>.</p>
+                            
+                            <div class="success-highlight">
+                                <p class="text-sm"><strong>Eficácia Comprovada:</strong> Estudos com milhares de casais sorodiscordantes demonstraram zero transmissões quando a carga viral era indetectável.</p>
+                            </div>
+                            
+                            <div class="concept-visualization mt-4 flex items-center justify-center">
+                                <div class="flex flex-col items-center">
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <div class="text-center">
+                                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto border border-purple-500">
+                                                <span class="text-purple-400 text-xs font-bold">PVHIV</span>
+                                            </div>
+                                            <p class="text-xs mt-1 text-gray-400">Pessoa com HIV</p>
+                                        </div>
+                                        <div class="text-xl text-neon-cyan">→</div>
+                                        <div class="text-center">
+                                            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto border border-green-500">
+                                                <span class="text-green-400 text-xs font-bold">CV < 200</span>
+                                            </div>
+                                            <p class="text-xs mt-1 text-gray-400">Carga Viral</p>
+                                        </div>
+                                        <div class="text-xl text-neon-cyan">→</div>
+                                        <div class="text-center">
+                                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto border border-blue-500">
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs mt-1 text-gray-400">Sem Transmissão</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-center px-4 py-2 bg-green-900/20 rounded-lg border border-green-500/30">
+                                        <p class="text-xs text-green-300 font-bold">RISCO ZERO DE TRANSMISSÃO SEXUAL</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-12">
+                        <div class="info-card p-8">
+                            <h3 class="text-2xl font-bold purple-text mb-6 text-center">Benefícios do Início Imediato da TARV</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="text-center p-4">
+                                    <div class="progress-ring mx-auto mb-3">
+                                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                                            <circle class="progress-ring-bg" cx="60" cy="60" r="54" stroke-width="8"></circle>
+                                            <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-width="8" stroke-dasharray="339.292" stroke-dashoffset="67.858"></circle>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-white font-bold text-lg">80%</span>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-bold text-white mb-2">Redução na Progressão para AIDS</h4>
+                                    <p class="text-sm text-gray-300">Iniciar TARV precocemente reduz drasticamente o risco de desenvolver doenças oportunistas.</p>
+                                </div>
+                                <div class="text-center p-4">
+                                    <div class="progress-ring mx-auto mb-3">
+                                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                                            <circle class="progress-ring-bg" cx="60" cy="60" r="54" stroke-width="8"></circle>
+                                            <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-width="8" stroke-dasharray="339.292" stroke-dashoffset="33.929"></circle>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-white font-bold text-lg">90%</span>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-bold text-white mb-2">Redução na Transmissão do HIV</h4>
+                                    <p class="text-sm text-gray-300">Supressão viral impede a transmissão sexual do HIV (conceito I=I).</p>
+                                </div>
+                                <div class="text-center p-4">
+                                    <div class="progress-ring mx-auto mb-3">
+                                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                                            <circle class="progress-ring-bg" cx="60" cy="60" r="54" stroke-width="8"></circle>
+                                            <circle class="progress-ring-fill" cx="60" cy="60" r="54" stroke-width="8" stroke-dasharray="339.292" stroke-dashoffset="16.965"></circle>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-white font-bold text-lg">95%</span>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-bold text-white mb-2">Supressão Viral Sustentada</h4>
+                                    <p class="text-sm text-gray-300">Regimes modernos alcançam e mantêm supressão viral na maioria dos pacientes.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="concept-card">
+                                    <div class="concept-icon bg-cyan-900/20 neon-glow">
+                                        <svg class="icon-svg" viewBox="0 0 24 24">
+                                            <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5V7H9V5.5L3 7V9L9 10.5V12L3 13.5V15.5L9 14V16L3 17.5V19.5L9 18V22H15V18L21 19.5V17.5L15 16V14L21 15.5V13.5L15 12V10.5L21 9Z"/>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-bold text-white text-center mb-2">Benefício Individual</h4>
+                                    <p class="text-sm text-gray-300 text-center">Preservação da função imunológica, redução de inflamação sistêmica e prevenção de comorbidades não-AIDS.</p>
+                                </div>
+                                <div class="concept-card">
+                                    <div class="concept-icon bg-purple-900/20 purple-glow">
+                                        <svg class="icon-svg icon-purple" viewBox="0 0 24 24">
+                                            <path d="M17.9 17.39C17.64 16.59 16.89 16 16 16H15V13C15 12.45 14.55 12 14 12H8V10H10C10.55 10 11 9.55 11 9V7H13C14.1 7 15 6.1 15 5V4.59C17.93 5.77 20 8.64 20 12C20 14.08 19.2 15.97 17.9 17.39M11 19.93C7.05 19.44 4 16.08 4 12C4 11.38 4.08 10.78 4.21 10.21L9 15V16C9 17.1 9.9 18 11 18M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z"/>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-bold text-white text-center mb-2">Benefício Coletivo</h4>
+                                    <p class="text-sm text-gray-300 text-center">Redução da transmissão comunitária do HIV e diminuição da incidência de novas infecções.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: VIRAL CYCLE & ART MECHANISM -->
+        <section id="modulo2" class="module-section bg-gray-900/30">
+            <div class="section-bg"></div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <p class="text-lg font-semibold purple-text tracking-widest uppercase mb-2">PARTE 2: Mecanismo de Ação</p>
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white font-['Orbitron']">Ciclo Viral & <span class="neon-text">Ação dos Antirretrovirais</span></h2>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Compreenda o ciclo de replicação do HIV e como as diferentes classes de medicamentos atuam em pontos estratégicos para interromper a multiplicação viral.</p>
+                </div>
+                
+                <div class="max-w-6xl mx-auto">
+                    <!-- HIV Structure -->
+                    <div class="info-card p-6 mb-12">
+                        <h3 class="text-2xl font-bold neon-text mb-6 text-center">Estrutura do Vírus HIV</h3>
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                            <div class="hiv-virus" id="hiv-virus">
+                                <!-- Spikes will be added via JavaScript -->
+                                <div class="virus-envelope" id="virus-envelope"></div>
+                                <div class="virus-capsid" id="virus-capsid"></div>
+                                <div class="virus-rna" id="virus-rna"></div>
+                                <div class="virus-enzymes" id="virus-enzymes">
+                                    <div class="enzyme-dot" style="top: 15px; left: 15px;"></div>
+                                    <div class="enzyme-dot" style="top: 15px; right: 15px;"></div>
+                                    <div class="enzyme-dot" style="bottom: 15px; left: 15px;"></div>
+                                    <div class="enzyme-dot" style="bottom: 15px; right: 15px;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-4">Componentes Estruturais do HIV</h4>
+                                <div class="space-y-3" id="hiv-components">
+                                    <div class="hiv-component-desc" data-component="envelope">
+                                        <div class="flex items-start">
+                                            <div class="w-3 h-3 rounded-full bg-red-500 mt-1 mr-3"></div>
+                                            <div>
+                                                <p class="font-semibold text-white">Envelope Viral</p>
+                                                <p class="text-sm text-gray-300">Membrana lipídica derivada da célula hospedeira com proteínas virais (gp120 e gp41)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hiv-component-desc" data-component="capsid">
+                                        <div class="flex items-start">
+                                            <div class="w-3 h-3 rounded-full bg-orange-500 mt-1 mr-3"></div>
+                                            <div>
+                                                <p class="font-semibold text-white">Capsídeo</p>
+                                                <p class="text-sm text-gray-300">Estrutura proteica que envolve o material genético viral</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hiv-component-desc" data-component="rna">
+                                        <div class="flex items-start">
+                                            <div class="w-3 h-3 rounded-full bg-yellow-500 mt-1 mr-3"></div>
+                                            <div>
+                                                <p class="font-semibold text-white">RNA Viral</p>
+                                                <p class="text-sm text-gray-300">Material genético do HIV (duas cópias de RNA de fita simples)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="hiv-component-desc" data-component="enzymes">
+                                        <div class="flex items-start">
+                                            <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-3"></div>
+                                            <div>
+                                                <p class="font-semibold text-white">Enzimas Virais</p>
+                                                <p class="text-sm text-gray-300">Transcriptase reversa, integrase e protease essenciais para replicação</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Viral Cycle -->
+                    <div class="info-card p-6 mb-8">
+                        <h3 class="text-2xl font-bold accent-text mb-6 text-center">Ciclo de Replicação do HIV</h3>
+                        <div class="viral-cycle-container" id="viral-cycle-container">
+                            <!-- Viral cycle steps will be positioned by JavaScript -->
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-8 mt-8">
+                            <div class="info-card p-6">
+                                <h4 id="cycle-title" class="text-xl font-bold neon-text mb-4">Ciclo de Replicação do HIV</h4>
+                                <div id="cycle-description">
+                                    <p class="text-gray-300 mb-4">O HIV replica-se através de um ciclo de 7 etapas sequenciais. Clique em cada etapa para entender o processo e as classes de antirretrovirais que atuam em cada fase.</p>
+                                    <div class="grid grid-cols-2 gap-3 mt-6">
+                                        <div class="flex items-center p-2 bg-cyan-900/20 rounded art-class" data-art-class="entry">
+                                            <div class="w-3 h-3 rounded-full bg-neon-cyan mr-2"></div>
+                                            <span class="text-xs text-gray-300">Inibidores de Entrada</span>
+                                        </div>
+                                        <div class="flex items-center p-2 bg-purple-900/20 rounded art-class" data-art-class="transcriptase">
+                                            <div class="w-3 h-3 rounded-full bg-neon-purple mr-2"></div>
+                                            <span class="text-xs text-gray-300">ITRNs / ITRNNs</span>
+                                        </div>
+                                        <div class="flex items-center p-2 bg-green-900/20 rounded art-class" data-art-class="integrase">
+                                            <div class="w-3 h-3 rounded-full bg-neon-green mr-2"></div>
+                                            <span class="text-xs text-gray-300">Inibidores de Integrase</span>
+                                        </div>
+                                        <div class="flex items-center p-2 bg-pink-900/20 rounded art-class" data-art-class="protease">
+                                            <div class="w-3 h-3 rounded-full bg-neon-magenta mr-2"></div>
+                                            <span class="text-xs text-gray-300">Inibidores de Protease</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="info-card p-6">
+                                <div id="cycle-details">
+                                    <h4 class="font-bold text-white mb-3">Selecione uma Etapa do Ciclo</h4>
+                                    <p class="text-gray-300">Clique em uma das etapas do ciclo viral ao lado para visualizar detalhes sobre o processo e os medicamentos que atuam nessa fase.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ART Classes -->
+                    <div class="info-card p-6">
+                        <h3 class="text-2xl font-bold purple-text mb-6 text-center">Classes de Antirretrovirais</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="concept-card text-center art-class" id="art-entry" data-art-class="entry">
+                                <div class="concept-icon bg-pink-900/20 magenta-glow">
+                                    <svg class="icon-svg icon-magenta" viewBox="0 0 24 24">
+                                        <path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Inibidores de Entrada</h4>
+                                <p class="text-sm text-gray-300 mb-3">Bloqueiam a entrada do HIV na célula</p>
+                                <ul class="text-xs text-gray-400 space-y-1">
+                                    <li>• Maraviroc</li>
+                                    <li>• Enfuvirtida</li>
+                                    <li>• Ibalizumabe</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="concept-card text-center art-class" id="art-transcriptase" data-art-class="transcriptase">
+                                <div class="concept-icon bg-purple-900/20 purple-glow">
+                                    <svg class="icon-svg icon-purple" viewBox="0 0 24 24">
+                                        <path d="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M17,17H7V7H17V17M15,15H9V9H15V15Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">ITRNs / ITRNNs</h4>
+                                <p class="text-sm text-gray-300 mb-3">Inibem a transcriptase reversa</p>
+                                <ul class="text-xs text-gray-400 space-y-1">
+                                    <li>• Tenofovir</li>
+                                    <li>• Lamivudina</li>
+                                    <li>• Efavirenz</li>
+                                    <li>• Rilpivirina</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="concept-card text-center art-class" id="art-integrase" data-art-class="integrase">
+                                <div class="concept-icon bg-green-900/20 green-glow">
+                                    <svg class="icon-svg icon-green" viewBox="0 0 24 24">
+                                        <path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L6.5,12L7.91,10.59L11,13.67L16.09,8.59L17.5,10L11,16.5Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Inibidores de Integrase</h4>
+                                <p class="text-sm text-gray-300 mb-3">Impedem a integração do DNA viral</p>
+                                <ul class="text-xs text-gray-400 space-y-1">
+                                    <li>• Dolutegravir</li>
+                                    <li>• Raltegravir</li>
+                                    <li>• Bictegravir</li>
+                                    <li>• Cabotegravir</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="concept-card text-center art-class" id="art-protease" data-art-class="protease">
+                                <div class="concept-icon bg-cyan-900/20 neon-glow">
+                                    <svg class="icon-svg" viewBox="0 0 24 24">
+                                        <path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,17H13V7H11V17Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Inibidores de Protease</h4>
+                                <p class="text-sm text-gray-300 mb-3">Bloqueiam o processamento de proteínas</p>
+                                <ul class="text-xs text-gray-400 space-y-1">
+                                    <li>• Darunavir</li>
+                                    <li>• Atazanavir</li>
+                                    <li>• Lopinavir</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Host Cell Representation -->
+                    <div class="info-card p-6 mt-8">
+                        <h3 class="text-2xl font-bold neon-text mb-6 text-center">Interação HIV-Célula Hospedeira</h3>
+                        <div class="mb-4 text-center">
+                            <button id="start-animation" class="px-4 py-2 bg-neon-cyan text-gray-900 font-bold rounded-lg hover:bg-neon-cyan/80 transition-all">Iniciar Animação</button>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                            <div class="cell-container" id="host-cell">
+                                <!-- Cell membrane, nucleus, and receptors will be added via JavaScript -->
+                                <div class="hiv-animation" id="hiv-animation"></div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-4">Receptores da Célula Hospedeira</h4>
+                                <div class="space-y-3">
+                                    <div class="flex items-start">
+                                        <div class="w-3 h-3 rounded-full bg-blue-500 mt-1 mr-3"></div>
+                                        <div>
+                                            <p class="font-semibold text-white">Receptor CD4</p>
+                                            <p class="text-sm text-gray-300">Principal receptor para o HIV, presente em linfócitos T helper, macrófagos e dendríticas.</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <div class="w-3 h-3 rounded-full bg-green-500 mt-1 mr-3"></div>
+                                        <div>
+                                            <p class="font-semibold text-white">Co-receptor CCR5</p>
+                                            <p class="text-sm text-gray-300">Utilizado pela maioria das transmissões iniciais (vírus R5).</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <div class="w-3 h-3 rounded-full bg-red-500 mt-1 mr-3"></div>
+                                        <div>
+                                            <p class="font-semibold text-white">Co-receptor CXCR4</p>
+                                            <p class="text-sm text-gray-300">Utilizado em fases avançadas (vírus X4).</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="animation-description" class="mt-4 text-gray-300 text-sm">
+                                    Clique em "Iniciar Animação" para visualizar o processo de ligação e fusão do HIV com a célula hospedeira.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: DECISION MAP -->
+        <section id="modulo3" class="module-section">
+            <div class="section-bg"></div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <p class="text-lg font-semibold accent-text tracking-widest uppercase mb-2">PARTE 3: Protocolo de Decisão</p>
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white font-['Orbitron']">Mapa de <span class="neon-text">Decisão Clínica</span></h2>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Fluxograma interativo para orientar a conduta clínica baseada nas características do paciente e cenários específicos.</p>
+                </div>
+                
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Flowchart -->
+                        <div class="info-card p-6">
+                            <h3 class="text-xl font-bold neon-text mb-4 text-center">Fluxograma de Decisão</h3>
+                            <div class="flex flex-col space-y-6">
+                                <!-- Step 1 -->
+                                <div class="flex items-start">
+                                    <div class="flow-step flex-1 active" data-step="1">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-neon-cyan flex items-center justify-center mr-3 neon-glow">
+                                                <span class="text-white font-bold text-sm">1</span>
+                                            </div>
+                                            <h3 class="text-lg font-bold neon-text">Diagnóstico Confirmado de HIV</h3>
+                                        </div>
+                                        <p class="mt-2 text-gray-400 text-sm">Realizar acolhimento, aconselhamento e avaliação inicial.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flow-connector w-1 h-8 mx-auto active"></div>
+                                
+                                <!-- Step 2 -->
+                                <div class="flex items-start">
+                                    <div class="flow-step flex-1" data-step="2">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 rounded-full bg-neon-purple flex items-center justify-center mr-3 purple-glow">
+                                                <span class="text-white font-bold text-sm">2</span>
+                                            </div>
+                                            <h3 class="text-lg font-bold purple-text">Avaliar Cenário Clínico</h3>
+                                        </div>
+                                        <p class="mt-2 text-gray-400 text-sm">Identificar condições que alteram a urgência do início da TARV.</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flow-connector w-1 h-8 mx-auto"></div>
+                                
+                                <!-- Step 3 - Decision Point -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Urgent Path -->
+                                    <div class="flex flex-col">
+                                        <div class="flow-step h-full" data-step="3a">
+                                            <div class="flex items-center mb-2">
+                                                <span class="pill pill-urgent">URGENTE</span>
+                                                <span class="text-xs text-gray-400 ml-2">≤ 48 horas</span>
+                                            </div>
+                                            <h4 class="font-bold accent-text">Início Imediato da TARV</h4>
+                                            <ul class="mt-2 text-xs text-gray-400 space-y-1">
+                                                <li>• Gestação</li>
+                                                <li>• Doenças definidoras de AIDS</li>
+                                                <li>• Coinfecção TB com CD4 baixo</li>
+                                                <li>• Hepatite B crônica</li>
+                                            </ul>
+                                        </div>
+                                        
+                                        <div class="flow-connector w-1 h-8 mx-auto"></div>
+                                        
+                                        <div class="flow-step" data-step="4a">
+                                            <h4 class="font-bold text-white">Iniciar TARV Prioritária</h4>
+                                            <p class="text-xs text-gray-400 mt-1">Esquema de primeira linha, considerar profilaxias e monitorar IRIS.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Immediate Path -->
+                                    <div class="flex flex-col">
+                                        <div class="flow-step h-full" data-step="3b">
+                                            <div class="flex items-center mb-2">
+                                                <span class="pill pill-immediate">IMEDIATO</span>
+                                                <span class="text-xs text-gray-400 ml-2">≤ 7 dias</span>
+                                            </div>
+                                            <h4 class="font-bold neon-text">Início Rápido da TARV</h4>
+                                            <ul class="mt-2 text-xs text-gray-400 space-y-1">
+                                                <li>• Paciente assintomático</li>
+                                                <li>• Sem condições de urgência</li>
+                                                <li>• CD4 disponível ou não</li>
+                                                <li>• Estável clinicamente</li>
+                                            </ul>
+                                        </div>
+                                        
+                                        <div class="flow-connector w-1 h-8 mx-auto"></div>
+                                        
+                                        <div class="flow-step" data-step="4b">
+                                            <h4 class="font-bold text-white">Iniciar TARV Padrão</h4>
+                                            <p class="text-xs text-gray-400 mt-1">Esquema de primeira linha, aconselhamento para adesão, agendar retorno.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Description Panel -->
+                        <div class="info-card p-6">
+                            <h3 class="text-xl font-bold neon-text mb-4 text-center">Detalhes da Decisão</h3>
+                            <h4 id="flow-detail-title" class="text-xl font-bold neon-text mb-3">Diagnóstico Confirmado de HIV</h4>
+                            <p id="flow-detail-description" class="text-gray-300">O diagnóstico do HIV deve ser comunicado com sensibilidade, oferecendo suporte emocional e informações precisas. Esta etapa inclui aconselhamento pós-teste, discussão sobre I=I e encaminhamento para serviços de saúde especializados.</p>
+                            <div id="flow-detail-tips" class="mt-4 p-3 bg-cyan-900/20 rounded-lg border border-cyan-500/30">
+                                <p class="text-sm text-cyan-300 font-medium">Destaque: O acolhimento adequado é fundamental para estabelecer uma relação terapêutica positiva e promover adesão ao tratamento.</p>
+                            </div>
+                            
+                            <!-- Additional Details Section -->
+                            <div id="flow-additional-details" class="mt-6">
+                                <h5 class="font-bold text-white mb-2">Detalhes Adicionais:</h5>
+                                <ul class="text-gray-300 space-y-2 text-sm">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Realizar teste confirmatório (Western Blot ou teste molecular)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Oferecer suporte psicológico imediato</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Explicar o conceito I=I (Indetectável = Intransmissível)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Encaminhar para serviços especializados em HIV</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decision Support -->
+                    <div class="info-card p-6 mt-8">
+                        <h3 class="text-2xl font-bold purple-text mb-6 text-center">Suporte à Decisão Clínica</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="concept-card text-center">
+                                <div class="concept-icon bg-cyan-900/20 neon-glow">
+                                    <svg class="icon-svg" viewBox="0 0 24 24">
+                                        <path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Timing do Início</h4>
+                                <p class="text-sm text-gray-300">O início da TARV deve ocorrer o mais rápido possível após o diagnóstico, idealmente dentro de 7 dias.</p>
+                            </div>
+                            
+                            <div class="concept-card text-center">
+                                <div class="concept-icon bg-pink-900/20 magenta-glow">
+                                    <svg class="icon-svg icon-magenta" viewBox="0 0 24 24">
+                                        <path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Condições de Urgência</h4>
+                                <p class="text-sm text-gray-300">Gestação, doenças oportunistas ativas e coinfecções exigem início imediato (≤ 48h).</p>
+                            </div>
+                            
+                            <div class="concept-card text-center">
+                                <div class="concept-icon bg-green-900/20 green-glow">
+                                    <svg class="icon-svg icon-green" viewBox="0 0 24 24">
+                                        <path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-white mb-2">Escolha do Esquema</h4>
+                                <p class="text-sm text-gray-300">Baseada no perfil do paciente, comorbidades, interações medicamentosas e preferências.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 4: BASELINE ASSESSMENT -->
+        <section id="modulo4" class="module-section bg-gray-900/30">
+            <div class="section-bg"></div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <p class="text-lg font-semibold purple-text tracking-widest uppercase mb-2">PARTE 4: Avaliação Inicial</p>
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white font-['Orbitron']">Avaliação <span class="neon-text">Laboratorial Basal</span></h2>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Os exames de linha de base orientam a escolha do esquema terapêutico e identificam comorbidades, mas não devem atrasar o início da TARV.</p>
+                </div>
+                
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid lg:grid-cols-2 gap-8 items-start">
+                        <div class="info-card p-6">
+                            <h3 class="text-xl font-bold neon-text mb-4 text-center">Dimensões da Avaliação</h3>
+                            <div class="chart-container">
+                                <canvas id="baselineChart"></canvas>
+                            </div>
+                            
+                            <!-- Category Selector -->
+                            <div class="mt-6 grid grid-cols-2 gap-3">
+                                <div class="exam-category text-center active" data-category="Avaliação Virológica">
+                                    <div class="text-neon-cyan font-bold text-sm">Avaliação Virológica</div>
+                                </div>
+                                <div class="exam-category text-center" data-category="Avaliação Imunológica">
+                                    <div class="text-neon-magenta font-bold text-sm">Avaliação Imunológica</div>
+                                </div>
+                                <div class="exam-category text-center" data-category="Exames de Segurança">
+                                    <div class="text-neon-purple font-bold text-sm">Exames de Segurança</div>
+                                </div>
+                                <div class="exam-category text-center" data-category="Rastreio de Coinfecções">
+                                    <div class="text-neon-green font-bold text-sm">Rastreio de Coinfecções</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="info-card p-6 min-h-[500px]">
+                            <h4 id="exam-detail-title" class="text-2xl font-bold text-white mb-4">Avaliação Virológica</h4>
+                            <div id="exam-detail-content" class="hidden">
+                                <p class="text-gray-300 mb-4">Clique em uma das categorias de exames para explorar os exames específicos de cada área e sua importância clínica.</p>
+                                <div class="grid grid-cols-2 gap-4 mt-6">
+                                    <div class="text-center p-3 bg-cyan-900/20 rounded-lg border border-cyan-500/30">
+                                        <div class="text-cyan-300 font-bold text-lg">CD4+</div>
+                                        <div class="text-gray-400 text-sm">Avaliação imunológica</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-purple-900/20 rounded-lg border border-purple-500/30">
+                                        <div class="text-purple-300 font-bold text-lg">CV</div>
+                                        <div class="text-gray-400 text-sm">Carga viral HIV</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-pink-900/20 rounded-lg border border-pink-500/30">
+                                        <div class="text-pink-300 font-bold text-lg">HBV/HCV</div>
+                                        <div class="text-gray-400 text-sm">Rastreio coinfecções</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-cyan-900/20 rounded-lg border border-cyan-500/30">
+                                        <div class="text-cyan-300 font-bold text-lg">Função Renal</div>
+                                        <div class="text-gray-400 text-sm">Clearance creatinina</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="exam-detail-list">
+                                <h4 class="font-bold text-neon-cyan mb-3">Exames Incluídos</h4>
+                                <ul class="text-gray-300 space-y-2 mb-4">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Carga Viral do HIV (basal)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Genotipagem para resistência</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Subtipagem do HIV (se indicado)</span>
+                                    </li>
+                                </ul>
+                                <div class="bg-cyan-900/20 p-4 rounded-lg border border-cyan-500/30">
+                                    <h4 class="font-bold text-cyan-300 mb-2">Importância Clínica</h4>
+                                    <p class="text-sm text-cyan-200">Define a potência do vírus, orienta escolha do esquema e serve como parâmetro para monitoramento da resposta terapêutica.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Exam Details -->
+                    <div class="info-card p-6 mt-8">
+                        <h3 class="text-2xl font-bold accent-text mb-6 text-center">Detalhes dos Exames de Linha de Base</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-white mb-3">Exames Essenciais</h4>
+                                <ul class="text-gray-300 space-y-2">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span><strong>Contagem de CD4+:</strong> Define o grau de imunossupressão e necessidade de profilaxias</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span><strong>Carga Viral do HIV:</strong> Estabelece a linha de base para monitoramento da resposta</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span><strong>Genotipagem:</strong> Identifica mutações de resistência primária</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span><strong>Hemograma completo:</strong> Avalia anemia, leucopenia ou trombocitopenia</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-3">Exames de Segurança</h4>
+                                <ul class="text-gray-300 space-y-2">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span><strong>Função renal:</strong> Creatinina e clearance para uso seguro de tenofovir</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span><strong>Função hepática:</strong> TGO, TGP, FA e GGT para rastrear hepatotoxicidade</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span><strong>Glicemia de jejum:</strong> Avalia risco de diabetes ou intolerância à glicose</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span><strong>Perfil lipídico:</strong> Estabelece linha de base para dislipidemia</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="warning-highlight mt-6">
+                            <p class="text-sm"><strong>Importante:</strong> A coleta dos exames de linha de base é obrigatória, mas o início da TARV não deve ser atrasado aguardando seus resultados, exceto em casos específicos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 5: SPECIAL SCENARIOS -->
+        <section id="modulo5" class="module-section">
+            <div class="section-bg"></div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <p class="text-lg font-semibold accent-text tracking-widest uppercase mb-2">PARTE 5: Casos Especiais</p>
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white font-['Orbitron']">Cenários <span class="neon-text">Clínicos Especiais</span></h2>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Condições que exigem ajustes no momento de início da TARV ou no manejo terapêutico.</p>
+                </div>
+                
+                <div class="max-w-6xl mx-auto">
+                    <div class="space-y-6">
+                        <!-- Accordion 1: Tuberculose -->
+                        <div class="accordion">
+                            <div class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center mr-3 border border-amber-500">
+                                        <span class="text-amber-400 font-bold text-sm">TB</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-white">Coinfecção HIV-Tuberculose</h3>
+                                </div>
+                                <span class="accordion-icon text-neon-cyan">▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-5 border-t border-gray-700">
+                                    <div class="grid md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-bold text-amber-400 mb-2">Timing do Início da TARV</h4>
+                                            <ul class="text-gray-300 space-y-2">
+                                                <li class="flex items-start">
+                                                    <span class="text-amber-400 mr-2">•</span>
+                                                    <span><strong>CD4 < 50:</strong> Iniciar TARV dentro de 2 semanas após início do tratamento para TB</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-amber-400 mr-2">•</span>
+                                                    <span><strong>CD4 ≥ 50:</strong> Iniciar TARV entre 2-8 semanas</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-amber-400 mr-2">•</span>
+                                                    <span><strong>TB do SNC:</strong> Atrasar TARV para 8-12 semanas</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-amber-900/20 p-4 rounded-lg border border-amber-500/30">
+                                            <h4 class="font-bold text-amber-300 mb-2">Considerações sobre IRIS</h4>
+                                            <p class="text-sm text-amber-200">A Síndrome Inflamatória de Reconstituição Imune (IRIS) é comum na coinfecção HIV-TB. O timing adequado visa equilibrar o risco de progressão do HIV com o risco de IRIS grave.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Accordion 2: Gestação -->
+                        <div class="accordion">
+                            <div class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-pink-500/20 flex items-center justify-center mr-3 border border-pink-500">
+                                        <span class="text-pink-400 font-bold text-sm">G</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-white">Gestação e Lactação</h3>
+                                </div>
+                                <span class="accordion-icon text-neon-cyan">▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-5 border-t border-gray-700">
+                                    <div class="grid md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-bold text-pink-400 mb-2">Prevenção da Transmissão Vertical</h4>
+                                            <ul class="text-gray-300 space-y-2">
+                                                <li class="flex items-start">
+                                                    <span class="text-pink-400 mr-2">•</span>
+                                                    <span><strong>Início Imediato:</strong> Independente da idade gestacional ou CD4</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-pink-400 mr-2">•</span>
+                                                    <span><strong>Objetivo:</strong> CV indetectável ao parto (< 50 cópias/mL)</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-pink-400 mr-2">•</span>
+                                                    <span><strong>Esquema:</strong> Preferir regimes com segurança estabelecida na gestação</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-pink-900/20 p-4 rounded-lg border border-pink-500/30">
+                                            <h4 class="font-bold text-pink-300 mb-2">Taxa de Sucesso</h4>
+                                            <p class="text-sm text-pink-200">Com TARV adequada e CV indetectável, a taxa de transmissão vertical é inferior a 1%, comparada a 15-45% sem intervenção.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Accordion 3: Meningite Criptocócica -->
+                        <div class="accordion">
+                            <div class="accordion-header">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center mr-3 border border-purple-500">
+                                        <span class="text-purple-400 font-bold text-sm">C</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-white">Meningite Criptocócica</h3>
+                                </div>
+                                <span class="accordion-icon text-neon-cyan">▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-5 border-t border-gray-700">
+                                    <div class="grid md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h4 class="font-bold text-purple-400 mb-2">Diferimento Estratégico</h4>
+                                            <ul class="text-gray-300 space-y-2">
+                                                <li class="flex items-start">
+                                                    <span class="text-purple-400 mr-2">•</span>
+                                                    <span><strong>Timing:</strong> Adiar TARV por 4-6 semanas após início do tratamento antifúngico</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-purple-400 mr-2">•</span>
+                                                    <span><strong>Racional:</strong> Reduzir risco de IRIS no SNC e aumento da pressão intracraniana</span>
+                                                </li>
+                                                <li class="flex items-start">
+                                                    <span class="text-purple-400 mr-2">•</span>
+                                                    <span><strong>Monitoramento:</strong> Avaliar pressão intracraniana e função neurológica</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="bg-purple-900/20 p-4 rounded-lg border border-purple-500/30">
+                                            <h4 class="font-bold text-purple-300 mb-2">Risco de IRIS</h4>
+                                            <p class="text-sm text-purple-200">A IRIS criptocócica ocorre em 10-50% dos casos e pode ser fatal. O diferimento permite controle da infecção fúngica antes da reconstituição imunológica.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- IRIS Information -->
+                    <div class="info-card p-6 mt-8">
+                        <h3 class="text-2xl font-bold neon-text mb-4 text-center">Síndrome Inflamatória de Reconstituição Imune (IRIS)</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-white mb-2">O que é IRIS?</h4>
+                                <p class="text-gray-300 mb-4">A IRIS é uma resposta inflamatória paradoxal que ocorre após o início da TARV, quando o sistema imunológico em recuperação reconhece patógenos oportunistas já presentes no organismo.</p>
+                                
+                                <h4 class="font-bold text-white mb-2">Fatores de Risco</h4>
+                                <ul class="text-gray-300 space-y-1">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span>Início da TARV com CD4 muito baixo (< 100 células/mm³)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span>Carga viral elevada no início do tratamento</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span>Presença de infecção oportunista ativa ou subclínica</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-magenta mr-2">•</span>
+                                        <span>Melhora rápida da contagem de CD4 após início da TARV</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-2">Manifestações Clínicas</h4>
+                                <ul class="text-gray-300 space-y-1">
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Febre inexplicada</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Aumento de tamanho de linfonodos</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Piora de lesões cutâneas ou pulmonares</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Manifestações neurológicas (cefaleia, convulsões)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-neon-cyan mr-2">•</span>
+                                        <span>Hepatite ou pneumonite</span>
+                                    </li>
+                                </ul>
+                                
+                                <div class="warning-highlight mt-4">
+                                    <p class="text-sm"><strong>Manejo:</strong> A maioria dos casos de IRIS é autolimitada. Em casos graves, pode ser necessário usar corticoides e, raramente, interromper temporariamente a TARV.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900/80 border-t border-cyan-500/20 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400 text-sm">Guia Interativo Completo de HIV/TARV - Baseado nas Diretrizes do Ministério da Saúde do Brasil, OMS e Literatura Científica Atual</p>
+            <p class="neon-text text-xs mt-2">Recurso Educacional para SP4 UCT14 - OBJETIVO 2 - Desenvolvido por JBFS</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // Navigation active state
+            const navLinks = document.querySelectorAll('.nav-link');
+            const progressDots = document.querySelectorAll('.progress-dot');
+            
+            // Update active nav link based on scroll position
+            function updateActiveNav() {
+                const scrollPosition = window.scrollY + 100;
+                
+                document.querySelectorAll('.module-section').forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    const sectionId = section.getAttribute('id');
+                    
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${sectionId}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                        
+                        progressDots.forEach(dot => {
+                            dot.classList.remove('bg-neon-cyan');
+                            if (dot.getAttribute('data-module') === sectionId.replace('modulo', '')) {
+                                dot.classList.add('bg-neon-cyan');
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Smooth scrolling for navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Progress dots click events
+            progressDots.forEach(dot => {
+                dot.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const moduleNum = this.getAttribute('data-module');
+                    const targetSection = document.querySelector(`#modulo${moduleNum}`);
+                    
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Create HIV virus spikes
+            function createHIVSpikes() {
+                const virus = document.getElementById('hiv-virus');
+                const spikesCount = 20;
+                
+                for (let i = 0; i < spikesCount; i++) {
+                    const spike = document.createElement('div');
+                    spike.className = 'hiv-spike';
+                    
+                    const angle = (i / spikesCount) * 2 * Math.PI;
+                    const radius = 90; // Half of virus width
+                    
+                    const x = radius * Math.cos(angle);
+                    const y = radius * Math.sin(angle);
+                    
+                    spike.style.left = `calc(50% + ${x}px)`;
+                    spike.style.top = `calc(50% + ${y}px)`;
+                    spike.style.transform = `translate(-50%, -50%) rotate(${angle}rad)`;
+                    spike.style.setProperty('--spike-angle', `${angle}rad`);
+                    
+                    // Add tooltip for spike
+                    spike.addEventListener('mouseenter', function(e) {
+                        showTooltip(e, 'Glicoproteína gp120: Responsável pela ligação aos receptores CD4 das células hospedeiras');
+                    });
+                    
+                    spike.addEventListener('mouseleave', hideTooltip);
+                    
+                    virus.appendChild(spike);
+                }
+            }
+            
+            // Tooltip functions
+            let tooltip = null;
+            
+            function showTooltip(event, text) {
+                // Remove existing tooltip
+                if (tooltip) {
+                    tooltip.remove();
+                }
+                
+                // Create new tooltip
+                tooltip = document.createElement('div');
+                tooltip.className = 'tooltip';
+                tooltip.textContent = text;
+                
+                document.body.appendChild(tooltip);
+                
+                // Position tooltip
+                const x = event.pageX + 10;
+                const y = event.pageY + 10;
+                
+                tooltip.style.left = `${x}px`;
+                tooltip.style.top = `${y}px`;
+                
+                // Show tooltip
+                setTimeout(() => {
+                    tooltip.classList.add('show');
+                }, 10);
+            }
+            
+            function hideTooltip() {
+                if (tooltip) {
+                    tooltip.classList.remove('show');
+                    setTimeout(() => {
+                        if (tooltip && tooltip.parentNode) {
+                            tooltip.parentNode.removeChild(tooltip);
+                            tooltip = null;
+                        }
+                    }, 300);
+                }
+            }
+            
+            // Create host cell with receptors
+            function createHostCell() {
+                const cellContainer = document.getElementById('host-cell');
+                
+                // Create cell membrane
+                const membrane = document.createElement('div');
+                membrane.className = 'cell-membrane';
+                cellContainer.appendChild(membrane);
+                
+                // Create nucleus
+                const nucleus = document.createElement('div');
+                nucleus.className = 'cell-nucleus';
+                cellContainer.appendChild(nucleus);
+                
+                // Create receptors (CD4, CCR5, CXCR4)
+                const receptors = [
+                    { count: 15, color: 'blue', type: 'CD4' },
+                    { count: 10, color: 'green', type: 'CCR5' },
+                    { count: 8, color: 'red', type: 'CXCR4' }
+                ];
+                
+                receptors.forEach(receptor => {
+                    for (let i = 0; i < receptor.count; i++) {
+                        const receptorElement = document.createElement('div');
+                        receptorElement.className = 'cell-receptor';
+                        receptorElement.style.background = receptor.color === 'blue' ? 'rgba(0, 150, 255, 0.7)' :
+                                                          receptor.color === 'green' ? 'rgba(0, 255, 100, 0.7)' :
+                                                          'rgba(255, 0, 0, 0.7)';
+                        
+                        // Random position on the cell membrane
+                        const angle = Math.random() * 2 * Math.PI;
+                        const radius = 125; // Half of cell membrane width
+                        
+                        const x = radius * Math.cos(angle);
+                        const y = radius * Math.sin(angle);
+                        
+                        receptorElement.style.left = `calc(50% + ${x}px)`;
+                        receptorElement.style.top = `calc(50% + ${y}px)`;
+                        receptorElement.style.transform = `translate(-50%, -50%) rotate(${angle}rad)`;
+                        receptorElement.style.setProperty('--receptor-angle', `${angle}rad`);
+                        
+                        // Add tooltip for receptor
+                        receptorElement.addEventListener('mouseenter', function(e) {
+                            let receptorText = '';
+                            switch(receptor.type) {
+                                case 'CD4':
+                                    receptorText = 'Receptor CD4: Principal receptor do HIV, presente em células T helper';
+                                    break;
+                                case 'CCR5':
+                                    receptorText = 'Co-receptor CCR5: Utilizado por cepas iniciais do HIV (R5)';
+                                    break;
+                                case 'CXCR4':
+                                    receptorText = 'Co-receptor CXCR4: Utilizado por cepas avançadas do HIV (X4)';
+                                    break;
+                            }
+                            showTooltip(e, receptorText);
+                        });
+                        
+                        receptorElement.addEventListener('mouseleave', hideTooltip);
+                        
+                        cellContainer.appendChild(receptorElement);
+                    }
+                });
+            }
+            
+            // HIV component interaction
+            function setupHIVComponentInteraction() {
+                const hivComponents = document.querySelectorAll('.hiv-component-desc');
+                const visualComponents = {
+                    'envelope': document.getElementById('virus-envelope'),
+                    'capsid': document.getElementById('virus-capsid'),
+                    'rna': document.getElementById('virus-rna'),
+                    'enzymes': document.getElementById('virus-enzymes')
+                };
+                
+                hivComponents.forEach(component => {
+                    const componentType = component.getAttribute('data-component');
+                    
+                    component.addEventListener('mouseenter', function() {
+                        // Highlight visual component
+                        if (visualComponents[componentType]) {
+                            visualComponents[componentType].classList.add('component-highlight');
+                        }
+                        
+                        // Highlight description
+                        hivComponents.forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                    
+                    component.addEventListener('mouseleave', function() {
+                        // Remove highlight from visual component
+                        if (visualComponents[componentType]) {
+                            visualComponents[componentType].classList.remove('component-highlight');
+                        }
+                        
+                        // Remove highlight from description
+                        this.classList.remove('active');
+                    });
+                });
+                
+                // Add interaction for visual components
+                Object.keys(visualComponents).forEach(key => {
+                    if (visualComponents[key]) {
+                        visualComponents[key].addEventListener('mouseenter', function() {
+                            // Highlight description
+                            hivComponents.forEach(c => c.classList.remove('active'));
+                            document.querySelector(`.hiv-component-desc[data-component="${key}"]`).classList.add('active');
+                            
+                            // Highlight visual component
+                            this.classList.add('component-highlight');
+                        });
+                        
+                        visualComponents[key].addEventListener('mouseleave', function() {
+                            // Remove highlight from description
+                            document.querySelector(`.hiv-component-desc[data-component="${key}"]`).classList.remove('active');
+                            
+                            // Remove highlight from visual component
+                            this.classList.remove('component-highlight');
+                        });
+                    }
+                });
+            }
+            
+            // Create viral cycle
+            function createViralCycle() {
+                const container = document.getElementById('viral-cycle-container');
+                
+                // Create steps
+                const steps = [
+                    { id: 1, name: "Ligação & Fusão", color: "neon-magenta", artClass: "entry" },
+                    { id: 2, name: "Transcriptase Reversa", color: "neon-purple", artClass: "transcriptase" },
+                    { id: 3, name: "Integração", color: "neon-green", artClass: "integrase" },
+                    { id: 4, name: "Transcrição", color: "neon-cyan", artClass: "" },
+                    { id: 5, name: "Tradução", color: "neon-magenta", artClass: "" },
+                    { id: 6, name: "Montagem", color: "neon-purple", artClass: "" },
+                    { id: 7, name: "Brotamento", color: "neon-green", artClass: "protease" }
+                ];
+                
+                steps.forEach(step => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = `cycle-step ${step.color}-text`;
+                    stepElement.id = `step-${step.id}`;
+                    stepElement.setAttribute('data-step', step.id);
+                    stepElement.setAttribute('data-art-class', step.artClass);
+                    stepElement.innerHTML = `<div class="text-center"><div class="font-bold text-xs">${step.name}</div></div>`;
+                    container.appendChild(stepElement);
+                    
+                    stepElement.addEventListener('click', function() {
+                        updateCycleStep(step.id);
+                    });
+                });
+                
+                // Create connections
+                for (let i = 1; i <= 7; i++) {
+                    const next = i === 7 ? 1 : i + 1;
+                    const conn = document.createElement('div');
+                    conn.className = 'cycle-connection';
+                    conn.id = `conn-${i}-${next}`;
+                    container.appendChild(conn);
+                }
+                
+                // Position steps and connections
+                positionCycleSteps();
+            }
+            
+            // Position cycle steps
+            function positionCycleSteps() {
+                const container = document.querySelector('.viral-cycle-container');
+                const centerX = container.offsetWidth / 2;
+                const centerY = container.offsetHeight / 2;
+                const radius = 180;
+                
+                for (let i = 1; i <= 7; i++) {
+                    const step = document.getElementById(`step-${i}`);
+                    if (!step) continue;
+                    
+                    const angle = (i - 1) * (2 * Math.PI / 7);
+                    const x = centerX + radius * Math.cos(angle) - 50;
+                    const y = centerY + radius * Math.sin(angle) - 50;
+                    
+                    step.style.left = `${x}px`;
+                    step.style.top = `${y}px`;
+                    
+                    // Position connections
+                    const next = i === 7 ? 1 : i + 1;
+                    const conn = document.getElementById(`conn-${i}-${next}`);
+                    if (conn) {
+                        const startX = centerX + (radius - 30) * Math.cos(angle);
+                        const startY = centerY + (radius - 30) * Math.sin(angle);
+                        const nextAngle = i * (2 * Math.PI / 7);
+                        const endX = centerX + (radius - 30) * Math.cos(nextAngle);
+                        const endY = centerY + (radius - 30) * Math.sin(nextAngle);
+                        
+                        const length = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+                        const angleDeg = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+                        
+                        conn.style.width = `${length}px`;
+                        conn.style.left = `${startX}px`;
+                        conn.style.top = `${startY}px`;
+                        conn.style.transform = `rotate(${angleDeg}deg)`;
+                    }
+                }
+            }
+            
+            // Highlight ART classes based on cycle step
+            function highlightARTClasses(stepNum) {
+                // Remove highlight from all ART cards
+                const artCards = document.querySelectorAll('.art-class');
+                artCards.forEach(card => {
+                    card.classList.remove('highlighted');
+                });
+
+                // Add highlight to relevant ART cards based on step
+                switch(stepNum) {
+                    case 1:
+                        document.getElementById('art-entry').classList.add('highlighted');
+                        break;
+                    case 2:
+                        document.getElementById('art-transcriptase').classList.add('highlighted');
+                        break;
+                    case 3:
+                        document.getElementById('art-integrase').classList.add('highlighted');
+                        break;
+                    case 7:
+                        document.getElementById('art-protease').classList.add('highlighted');
+                        break;
+                    // For steps 4,5,6, no specific ART class to highlight
+                }
+            }
+            
+            // Initialize viral cycle
+            createViralCycle();
+            updateCycleStep(1);
+            
+            function updateCycleStep(stepNum) {
+                // Update step appearance
+                for (let i = 1; i <= 7; i++) {
+                    const step = document.getElementById(`step-${i}`);
+                    if (step) {
+                        step.classList.remove('active');
+                        if (i === stepNum) {
+                            step.classList.add('active');
+                        }
+                    }
+                }
+                
+                // Update connections
+                for (let i = 1; i <= 7; i++) {
+                    const next = i === 7 ? 1 : i + 1;
+                    const conn = document.getElementById(`conn-${i}-${next}`);
+                    if (conn) {
+                        conn.classList.remove('active');
+                        if (i <= stepNum) {
+                            conn.classList.add('active');
+                        }
+                    }
+                }
+                
+                // Update content
+                const cycleTitle = document.getElementById('cycle-title');
+                const cycleDetails = document.getElementById('cycle-details');
+                
+                const cycleData = {
+                    1: {
+                        title: "1. Ligação e Fusão",
+                        description: "O HIV liga-se aos receptores CD4 e co-receptores (CCR5 ou CXCR4) na superfície da célula, fundindo seu envelope com a membrana celular.",
+                        details: `
+                            <h4 class='font-bold text-neon-magenta mb-2'>Inibidores de Entrada</h4>
+                            <p class='text-gray-300 mb-3'>Bloqueiam a ligação ou fusão do vírus com a célula-alvo.</p>
+                            <ul class='text-sm text-gray-400 space-y-1'>
+                                <li>• <strong>Maraviroc</strong> - Inibidor de CCR5 (bloqueia o co-receptor CCR5)</li>
+                                <li>• <strong>Enfuvirtida</strong> - Inibidor de fusão (bloqueia a fusão do envelope viral com a membrana celular)</li>
+                            </ul>
+                        `
+                    },
+                    2: {
+                        title: "2. Transcriptase Reversa",
+                        description: "O RNA viral é convertido em DNA pela enzima transcriptase reversa, permitindo a integração no genoma da célula hospedeira.",
+                        details: `
+                            <h4 class='font-bold text-neon-purple mb-2'>Inibidores da Transcriptase Reversa</h4>
+                            <p class='text-gray-300 mb-3'>Impedem a conversão do RNA viral em DNA.</p>
+                            <ul class='text-sm text-gray-400 space-y-1'>
+                                <li>• <strong>Tenofovir (TDF/TAF)</strong> - Análogo de nucleotídeo</li>
+                                <li>• <strong>Lamivudina (3TC)</strong> - Análogo de citosina</li>
+                                <li>• <strong>Efavirenz (EFV)</strong> - Inibidor não nucleosídeo</li>
+                            </ul>
+                        `
+                    },
+                    3: {
+                        title: "3. Integração",
+                        description: "O DNA viral é transportado para o núcleo e integrado no DNA da célula hospedeira pela enzima integrase, formando o provírus.",
+                        details: `
+                            <h4 class='font-bold text-neon-green mb-2'>Inibidores da Integrase (INSTIs)</h4>
+                            <p class='text-gray-300 mb-3'>Bloqueiam a integração do DNA viral no genoma celular.</p>
+                            <ul class='text-sm text-gray-400 space-y-1'>
+                                <li>• <strong>Dolutegravir (DTG)</strong> - Segunda geração, alta barreira genética</li>
+                                <li>• <strong>Raltegravir (RAL)</strong> - Primeira geração</li>
+                                <li>• <strong>Bictegravir (BIC)</strong> - Segunda geração, alta barreira genética</li>
+                            </ul>
+                        `
+                    },
+                    4: {
+                        title: "4. Transcrição",
+                        description: "O DNA proviral é transcrito em RNA mensageiro, que servirá como molde para a síntese de proteínas virais.",
+                        details: `
+                            <p class='text-gray-300 mb-3'>Atualmente não existem antirretrovirais aprovados que atuem especificamente nesta etapa.</p>
+                        `
+                    },
+                    5: {
+                        title: "5. Tradução",
+                        description: "O RNA mensageiro viral é traduzido em proteínas virais (enzimas e proteínas estruturais) pelos ribossomos da célula hospedeira.",
+                        details: `
+                            <p class='text-gray-300 mb-3'>Atualmente não existem antirretrovirais aprovados que atuem especificamente nesta etapa.</p>
+                        `
+                    },
+                    6: {
+                        title: "6. Montagem",
+                        description: "As proteínas virais e o RNA genômico são organizados para formar novas partículas virais imaturas.",
+                        details: `
+                            <p class='text-gray-300 mb-3'>Esta etapa não é alvo de antirretrovirais específicos atualmente.</p>
+                        `
+                    },
+                    7: {
+                        title: "7. Brotamento e Maturação",
+                        description: "As partículas virais imaturas brotam da célula hospedeira e são clivadas pela protease viral, tornando-se partículas virais maduras e infecciosas.",
+                        details: `
+                            <h4 class='font-bold text-neon-cyan mb-2'>Inibidores da Protease (IPs)</h4>
+                            <p class='text-gray-300 mb-3'>Impedem o processamento das proteínas virais, resultando em partículas virais imaturas e não infecciosas.</p>
+                            <ul class='text-sm text-gray-400 space-y-1'>
+                                <li>• <strong>Darunavir (DRV)</strong> - Segunda geração, alta barreira genética</li>
+                                <li>• <strong>Atazanavir (ATV)</strong> - Primeira geração</li>
+                                <li>• <strong>Lopinavir (LPV)</strong> - Primeira geração</li>
+                            </ul>
+                        `
+                    }
+                };
+                
+                const data = cycleData[stepNum];
+                cycleTitle.textContent = data.title;
+                cycleDetails.innerHTML = `<p class="text-gray-300 mb-4">${data.description}</p>${data.details}`;
+                
+                // Highlight relevant ART classes
+                highlightARTClasses(stepNum);
+            }
+            
+            // ART class click events
+            const artClasses = document.querySelectorAll('.art-class');
+            
+            artClasses.forEach(artClass => {
+                artClass.addEventListener('click', function() {
+                    const artClassType = this.getAttribute('data-art-class');
+                    
+                    // Remove highlight from all ART classes
+                    artClasses.forEach(ac => {
+                        ac.classList.remove('highlighted');
+                    });
+                    
+                    // Add highlight to clicked ART class
+                    this.classList.add('highlighted');
+                    
+                    // Find and highlight corresponding cycle step
+                    let targetStep = 0;
+                    switch(artClassType) {
+                        case 'entry':
+                            targetStep = 1;
+                            break;
+                        case 'transcriptase':
+                            targetStep = 2;
+                            break;
+                        case 'integrase':
+                            targetStep = 3;
+                            break;
+                        case 'protease':
+                            targetStep = 7;
+                            break;
+                    }
+                    
+                    if (targetStep > 0) {
+                        updateCycleStep(targetStep);
+                    }
+                });
+            });
+            
+            // Host cell animation
+            const startButton = document.getElementById('start-animation');
+            const hivAnimation = document.getElementById('hiv-animation');
+            const animationDescription = document.getElementById('animation-description');
+            
+            if (startButton && hivAnimation) {
+                startButton.addEventListener('click', function() {
+                    // Reset animation
+                    hivAnimation.style.animation = 'none';
+                    hivAnimation.style.transition = 'none';
+                    hivAnimation.style.left = '10%';
+                    hivAnimation.style.top = '50%';
+                    hivAnimation.style.opacity = '1';
+                    hivAnimation.style.transform = 'scale(1)';
+                    hivAnimation.offsetHeight; // Trigger reflow
+                    
+                    // Start animation
+                    hivAnimation.style.transition = 'all 2s ease';
+                    hivAnimation.style.left = '50%';
+                    hivAnimation.style.top = '50%';
+                    animationDescription.textContent = 'O HIV está se aproximando da célula...';
+                    
+                    // After approach, start attachment
+                    setTimeout(() => {
+                        hivAnimation.classList.add('hiv-attached');
+                        animationDescription.textContent = 'O HIV está se ligando aos receptores CD4 e CCR5/CXCR4...';
+                        
+                        // After attachment, start fusion
+                        setTimeout(() => {
+                            hivAnimation.classList.remove('hiv-attached');
+                            hivAnimation.classList.add('hiv-fusion');
+                            animationDescription.textContent = 'O HIV está se fundindo com a membrana celular...';
+                            
+                            // After fusion, reset
+                            setTimeout(() => {
+                                hivAnimation.classList.remove('hiv-fusion');
+                                animationDescription.textContent = 'Fusão concluída. O HIV liberou seu conteúdo no citoplasma da célula.';
+                                
+                                // Reset for next animation
+                                setTimeout(() => {
+                                    hivAnimation.style.left = '10%';
+                                    hivAnimation.style.top = '50%';
+                                    hivAnimation.style.opacity = '1';
+                                    hivAnimation.style.transform = 'scale(1)';
+                                    animationDescription.textContent = 'Clique em "Iniciar Animação" para visualizar novamente.';
+                                }, 1000);
+                            }, 1000);
+                        }, 1000);
+                    }, 2000);
+                });
+            }
+            
+            // Create HIV virus and host cell
+            createHIVSpikes();
+            createHostCell();
+            setupHIVComponentInteraction();
+            
+            // Flowchart interaction
+            const flowSteps = document.querySelectorAll('.flow-step');
+            const flowConnectors = document.querySelectorAll('.flow-connector');
+            const flowDetailTitle = document.getElementById('flow-detail-title');
+            const flowDetailDescription = document.getElementById('flow-detail-description');
+            const flowDetailTips = document.getElementById('flow-detail-tips');
+            
+            const flowData = {
+                1: {
+                    title: "Diagnóstico Confirmado de HIV",
+                    description: "O diagnóstico do HIV deve ser comunicado com sensibilidade, oferecendo suporte emocional e informações precisas. Esta etapa inclui aconselhamento pós-teste, discussão sobre I=I e encaminhamento para serviços de saúde especializados.",
+                    tips: "O acolhimento adequado é fundamental para estabelecer uma relação terapêutica positiva e promover adesão ao tratamento."
+                },
+                2: {
+                    title: "Avaliar Cenário Clínico",
+                    description: "Avaliação rápida para identificar condições que alteram a urgência do início da TARV, como gestação, doenças oportunistas ativas, coinfecções e sintomas sugestivos de imunossupressão avançada.",
+                    tips: "Esta etapa não deve atrasar o início da TARV, mas direcionar para o fluxo apropriado (urgente ou imediato)."
+                },
+                "3a": {
+                    title: "Início Urgente da TARV (≤ 48 horas)",
+                    description: "Indicado para condições de alto risco: gestação, doenças definidoras de AIDS, coinfecção TB com CD4 baixo, hepatite B crônica que necessita de tratamento, e pacientes sintomáticos com imunossupressão avançada.",
+                    tips: "O início urgente prioriza a sobrevivência e prevenção de complicações. Não aguardar resultados de exames de rotina para iniciar a TARV."
+                },
+                "4a": {
+                    title: "Iniciar TARV Prioritária",
+                    description: "Iniciar esquema de primeira linha o mais rápido possível, considerando interações medicamentosas e necessidades de profilaxias. Monitorar atentamente para sinais de IRIS e toxicidade medicamentosa.",
+                    tips: "Pacientes com doença avançada podem apresentar IRIS após início da TARV. Estar preparado para reconhecer e manejar esta condição."
+                },
+                "3b": {
+                    title: "Início Imediato da TARV (≤ 7 dias)",
+                    description: "Pacientes assintomáticos, clinicamente estáveis e sem condições de urgência. Coletar exames de linha de base, mas não aguardar seus resultados para iniciar a TARV.",
+                    tips: "O início rápido (rapid start) dentro de 7 dias está associado a melhor retenção em cuidado e supressão viral."
+                },
+                "4b": {
+                    title: "Iniciar TARV Padrão",
+                    description: "Iniciar esquema de primeira linha após aconselhamento completo sobre adesão, efeitos colaterais e importância da supressão viral. Agendar retorno em 2-4 semanas para avaliação de tolerabilidade e adesão.",
+                    tips: "A adesão >95% é crucial para o sucesso terapêutico e prevenção de resistência. Utilizar estratégias de suporte à adesão desde o início."
+                }
+            };
+            
+            // Initialize flowchart
+            updateFlowStep(1);
+            
+            flowSteps.forEach(step => {
+                step.addEventListener('click', function() {
+                    const stepId = this.getAttribute('data-step');
+                    updateFlowStep(stepId);
+                });
+            });
+            
+            function updateFlowStep(stepId) {
+                // Update step appearance
+                flowSteps.forEach(step => {
+                    step.classList.remove('active');
+                    if (step.getAttribute('data-step') === stepId) {
+                        step.classList.add('active');
+                    }
+                });
+                
+                // Update connectors - simplified logic for demo
+                flowConnectors.forEach(conn => {
+                    conn.classList.remove('active');
+                });
+                
+                // Basic path highlighting
+                if (stepId === "1") {
+                    flowConnectors[0].classList.add('active');
+                } else if (stepId === "2") {
+                    flowConnectors[0].classList.add('active');
+                    flowConnectors[1].classList.add('active');
+                } else if (stepId === "3a" || stepId === "3b") {
+                    flowConnectors[0].classList.add('active');
+                    flowConnectors[1].classList.add('active');
+                } else if (stepId === "4a" || stepId === "4b") {
+                    flowConnectors[0].classList.add('active');
+                    flowConnectors[1].classList.add('active');
+                    if (stepId === "4a") {
+                        flowConnectors[2].classList.add('active');
+                    } else {
+                        flowConnectors[3].classList.add('active');
+                    }
+                }
+                
+                // Update content
+                const data = flowData[stepId];
+                flowDetailTitle.textContent = data.title;
+                flowDetailDescription.textContent = data.description;
+                flowDetailTips.innerHTML = `<p class="text-sm text-cyan-300 font-medium">Destaque: ${data.tips}</p>`;
+            }
+            
+            // Baseline assessment chart
+            const ctx = document.getElementById('baselineChart').getContext('2d');
+            const baselineChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Avaliação Virológica', 'Avaliação Imunológica', 'Exames de Segurança', 'Rastreio de Coinfecções', 'Avaliação Metabólica', 'Triagem de Comorbidades'],
+                    datasets: [{
+                        label: 'Importância Clínica',
+                        data: [95, 85, 80, 90, 70, 75],
+                        backgroundColor: 'rgba(0, 243, 255, 0.2)',
+                        borderColor: 'var(--neon-cyan)',
+                        pointBackgroundColor: 'var(--neon-cyan)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'var(--neon-cyan)',
+                        borderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.2)'
+                            },
+                            pointLabels: {
+                                color: 'var(--text-light)',
+                                font: {
+                                    size: 14,
+                                    weight: '600'
+                                }
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: {
+                                display: false,
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Importância: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    },
+                    onClick: (e, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const label = baselineChart.data.labels[index];
+                            updateExamDetails(label);
+                        }
+                    }
+                }
+            });
+            
+            // Exam category interaction
+            const examCategories = document.querySelectorAll('.exam-category');
+            
+            examCategories.forEach(category => {
+                category.addEventListener('click', function() {
+                    const categoryName = this.getAttribute('data-category');
+                    updateExamDetails(categoryName);
+                    
+                    // Update active state
+                    examCategories.forEach(cat => cat.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            const examData = {
+                'Avaliação Virológica': {
+                    title: 'Avaliação Virológica',
+                    items: [
+                        'Carga Viral do HIV (basal)',
+                        'Genotipagem para resistência',
+                        'Subtipagem do HIV (se indicado)'
+                    ],
+                    importance: 'Define a potência do vírus, orienta escolha do esquema e serve como parâmetro para monitoramento da resposta terapêutica.'
+                },
+                'Avaliação Imunológica': {
+                    title: 'Avaliação Imunológica',
+                    items: [
+                        'Contagem de linfócitos T CD4+ e CD8+',
+                        'Relação CD4/CD8',
+                        'Contagem de linfócitos totais'
+                    ],
+                    importance: 'Avalia o grau de imunossupressão, define necessidade de profilaxias e serve como marcador de recuperação imunológica.'
+                },
+                'Exames de Segurança': {
+                    title: 'Exames de Segurança',
+                    items: [
+                        'Função renal (creatinina, clearance)',
+                        'Função hepática (TGO, TGP, FA, GGT)',
+                        'Hemograma completo',
+                        'Glicemia de jejum'
+                    ],
+                    importance: 'Avalia condições pré-existentes que podem influenciar na escolha do esquema e monitora toxicidade potencial dos antirretrovirais.'
+                },
+                'Rastreio de Coinfecções': {
+                    title: 'Rastreio de Coinfecções',
+                    items: [
+                        'Sorologia para hepatite B e C',
+                        'Sorologia para sífilis (VDRL)',
+                        'Teste tuberculínico ou IGRA',
+                        'Sorologia para toxoplasmose'
+                    ],
+                    importance: 'Identifica coinfecções que exigem tratamento específico ou influenciam no timing e escolha da TARV.'
+                }
+            };
+            
+            function updateExamDetails(label) {
+                const data = examData[label];
+                const titleElement = document.getElementById('exam-detail-title');
+                const contentElement = document.getElementById('exam-detail-content');
+                const listElement = document.getElementById('exam-detail-list');
+                
+                titleElement.textContent = data.title;
+                
+                contentElement.classList.add('hidden');
+                listElement.classList.remove('hidden');
+                
+                let listHTML = `
+                    <h4 class="font-bold text-neon-cyan mb-3">Exames Incluídos</h4>
+                    <ul class="text-gray-300 space-y-2 mb-4">
+                `;
+                
+                data.items.forEach(item => {
+                    listHTML += `<li class="flex items-start">
+                        <span class="text-neon-cyan mr-2">•</span>
+                        <span>${item}</span>
+                    </li>`;
+                });
+                
+                listHTML += `</ul>
+                    <div class="bg-cyan-900/20 p-4 rounded-lg border border-cyan-500/30">
+                        <h4 class="font-bold text-cyan-300 mb-2">Importância Clínica</h4>
+                        <p class="text-sm text-cyan-200">${data.importance}</p>
+                    </div>
+                `;
+                
+                listElement.innerHTML = listHTML;
+                
+                // Update chart point color
+                baselineChart.data.datasets[0].pointBackgroundColor = baselineChart.data.labels.map(l => 
+                    l === label ? 'var(--neon-magenta)' : 'var(--neon-cyan)'
+                );
+                baselineChart.update();
+            }
+            
+            // Accordion functionality
+            const accordions = document.querySelectorAll('.accordion');
+            
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header');
+                const content = accordion.querySelector('.accordion-content');
+                
+                header.addEventListener('click', () => {
+                    const isActive = accordion.classList.contains('active');
+                    
+                    // Close all accordions
+                    accordions.forEach(acc => {
+                        acc.classList.remove('active');
+                        acc.querySelector('.accordion-content').style.maxHeight = '0';
+                    });
+                    
+                    // Open clicked accordion if it wasn't active
+                    if (!isActive) {
+                        accordion.classList.add('active');
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                    }
+                });
+            });
+            
+            // Scroll event listener
+            window.addEventListener('scroll', updateActiveNav);
+            
+            // Initial call to set active nav
+            updateActiveNav();
+            
+            // Resize listener for cycle positioning
+            window.addEventListener('resize', positionCycleSteps);
+        });
+    </script>
+</body>
+</html>
